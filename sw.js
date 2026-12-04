@@ -1,5 +1,5 @@
 /* ============================================================
-   인덕원 생활 비서 — sw.js (Service Worker)
+   일광 생활 비서 — sw.js (Service Worker)
    ES2017 이하 문법만 사용합니다.
    - 앱 셸: 캐시 우선 + 백그라운드 갱신(HTTP 캐시를 우회해 갱신)
    - 외부 API: 네트워크 우선
@@ -9,8 +9,8 @@
    ============================================================ */
 'use strict';
 
-var VERSION = '1.0.1';
-var CACHE_NAME = 'induckwon-life-' + VERSION;
+var VERSION = '1.0.2';
+var CACHE_NAME = 'ilgwang-life-' + VERSION;
 
 var SHELL_FILES = [
   './',

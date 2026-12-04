@@ -1,5 +1,5 @@
 /* ============================================================
-   인덕원 생활 비서 — app.js
+   일광 생활 비서 — app.js
    ES2017 이하 문법만 사용합니다.
    (옵셔널 체이닝 ?., 널 병합 ??, 객체 전개 ... 사용 금지)
    서버 없이 브라우저에서 직접 공개 API를 호출합니다.
@@ -10,10 +10,10 @@
   /* ------------------------------------------------------------
      1. 상수
      ------------------------------------------------------------ */
-  var APP_VERSION = '1.0.0';
-  var LOC_NAME = '인덕원';
-  var LAT = 37.3997;
-  var LON = 126.9766;
+  var APP_VERSION = '1.0.2';
+  var LOC_NAME = '일광읍';
+  var LAT = 35.2649;
+  var LON = 129.2335;
   var TZ = 'Asia/Seoul';
 
   var KEY_SETTINGS = 'ia.settings.v1';
@@ -814,7 +814,9 @@
      10. 대기질: 에어코리아 (data.go.kr)
      ------------------------------------------------------------ */
   function fetchAirKorea(serviceKey) {
-    var stations = [LOC_NAME, '평촌', '안양', '수원'];
+    /* 일광읍에는 자체 측정소가 없어 부산 기장군 최근접 측정소 순으로 시도한다
+       (기장읍 → 정관 용수리 → 해운대 좌동) */
+    var stations = ['기장읍', '용수리', '좌동'];
     var idx = 0;
     var lastError = null;
 
@@ -1195,7 +1197,7 @@
     }
     if (state.air && state.air.grade25) temps.push('초미세먼지 ' + state.air.grade25);
     var text = s.nickname ? s.nickname + '님, ' : '';
-    text += temps.length ? temps.join(' · ') : '인덕원 생활 정보';
+    text += temps.length ? temps.join(' · ') : '일광 생활 정보';
     if (state.weatherAt) text += ' · ' + relTime(state.weatherAt);
     setText('headerSub', text);
   }
@@ -1931,7 +1933,7 @@
     navigator.serviceWorker.ready.then(function (reg) {
       pending.forEach(function (a) {
         try {
-          reg.showNotification('인덕원 생활 비서', {
+          reg.showNotification('일광 생활 비서', {
             body: a.title + ' — ' + a.detail,
             icon: './icons/icon-192.png',
             badge: './icons/icon-192.png',
@@ -1961,7 +1963,7 @@
     var now = new Date();
     lines.push('현재 시각: ' + now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) +
       ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ' (한국시간)');
-    lines.push('위치: 경기도 안양시 동안구 인덕원 (위도 ' + LAT + ', 경도 ' + LON + ')');
+    lines.push('위치: 부산광역시 기장군 일광읍 (위도 ' + LAT + ', 경도 ' + LON + ')');
 
     var w = state.weather;
     if (w && w.current) {
@@ -2020,7 +2022,7 @@
 
   function buildSystemPrompt() {
     return [
-      '당신은 인덕원(경기도 안양시 동안구)에 사는 사용자의 생활 비서입니다.',
+      '당신은 부산광역시 기장군 일광읍에 사는 사용자의 생활 비서입니다.',
       '날씨·미세먼지·뉴스·지원사업 화면에 표시된 아래 요약을 근거로 짧고 실행 가능한 답을 합니다.',
       '규칙:',
       '1) 한국어로 답합니다. 인사말은 짧게, 결론을 먼저 말합니다.',
