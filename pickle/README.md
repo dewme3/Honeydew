@@ -6,6 +6,7 @@
 - 주소: `https://dewme3.github.io/Honeydew/pickle/` (저장소 `dewme3/Honeydew`, GitHub Pages `main` / `/ (root)`, 앱은 `pickle/` 폴더에 있음)
 - 위치 기준: 부산 기장군 일광읍 `35.2649, 129.2335` (기상청 격자 nx=101, ny=78)
 - 미세먼지 측정소: 부산 `기장읍` → `용수리` → `좌동` 순으로 시도 (일광읍 자체 측정소 없음)
+- 디자인: 러블리 크림곰 테마 — 크림·블러시·민트 파스텔 팔레트(`#fff8ef` 배경), 크림곰 마스코트, 라이트/다크 자동
 
 ## 화면
 
@@ -71,7 +72,7 @@ Encoding 키(`%` 포함)는 그대로, Decoding 키는 `encodeURIComponent`로 �
 
 ```
 pickle/index.html            화면 마크업(5개 탭)
-pickle/styles.css            라이트/다크 자동, safe-area 대응
+pickle/styles.css            크림곰 테마, 라이트/다크 자동, safe-area 대응
 pickle/app.js                ES2017 이하 문법, 모든 로직
 pickle/sw.js                 Service Worker: 앱 셸 캐시 + 알림
 pickle/manifest.webmanifest  PWA 매니페스트
