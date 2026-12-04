@@ -923,6 +923,18 @@ textarea {
 
 /* ---------------- 뉴스 ---------------- */
 
+.news-card {
+  padding: 6px 16px 10px;
+}
+
+.news-card .status {
+  margin: 8px 2px 0;
+}
+
+.news-card .status:empty {
+  display: none;
+}
+
 .news-list {
   display: flex;
   flex-direction: column;
