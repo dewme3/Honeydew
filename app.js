@@ -2313,11 +2313,12 @@
     if (btn) btn.classList.add('is-busy');
     setStatus('homeNewsStatus', '새로 불러오는 중…');
 
+    /* 캐시된 값을 먼저 칠하고(있으면) 최신 데이터를 다시 받아온다 */
     var tasks = [
-      loadWeather(true).catch(function () {
+      loadWeather(false).catch(function () {
         return null;
       }),
-      loadNews(state.newsCat, true).catch(function () {
+      loadNews(state.newsCat, false).catch(function () {
         return null;
       }),
       state.support.loaded ? loadSupport({ next: false }) : loadSupport({})
