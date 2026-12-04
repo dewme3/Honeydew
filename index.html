@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>인덕원 생활 비서</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="인덕원 날씨·미세먼지·뉴스·지원사업·AI 비서를 한 화면에서. 설치형 PWA, 서버 없이 동작합니다.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101217" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="인덕원 비서">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="app-header">
+    <div class="header-row">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">인</span>
+        <div class="brand-text">
+          <h1>인덕원 생활 비서</h1>
+          <p class="brand-sub" id="headerSub">오늘 정보를 불러오는 중…</p>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" id="refreshBtn" aria-label="모든 정보 새로고침">
+        <span aria-hidden="true">↻</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main" id="appMain">
+
+    <!-- ============ 홈 ============ -->
+    <section class="view" id="view-home" role="tabpanel" aria-labelledby="tab-home">
+
+      <div class="alerts" id="alertBadge" hidden></div>
+
+      <article class="card hero">
+        <div class="hero-top">
+          <div class="hero-left">
+            <p class="card-label">지금 · 인덕원</p>
+            <p class="hero-temp"><span id="heroTemp">–</span><span class="hero-unit">°</span></p>
+            <p class="hero-desc" id="heroDesc">날씨를 불러오는 중입니다</p>
+          </div>
+          <div class="hero-icon" id="heroIcon" aria-hidden="true">⛅</div>
+        </div>
+        <p class="brief" id="todayBrief"></p>
+        <dl class="meta-grid">
+          <div><dt>체감</dt><dd id="heroFeels">–</dd></div>
+          <div><dt>습도</dt><dd id="heroHumid">–</dd></div>
+          <div><dt>바람</dt><dd id="heroWind">–</dd></div>
+          <div><dt>강수확률</dt><dd id="heroPop">–</dd></div>
+        </dl>
+        <p class="card-foot"><span id="heroSource">Open-Meteo</span> · <span id="heroUpdated">–</span></p>
+        <p class="status" id="weatherNote" hidden></p>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>미세먼지</h2>
+          <span class="chip" id="dustSource">Open-Meteo</span>
+        </div>
+        <div class="dust-row">
+          <div class="dust-item">
+            <p class="dust-label">초미세먼지 PM2.5</p>
+            <p class="dust-value"><span id="dustPm25">–</span><span class="unit">㎍/㎥</span></p>
+            <span class="grade" id="dustGrade25">–</span>
+          </div>
+          <div class="dust-item">
+            <p class="dust-label">미세먼지 PM10</p>
+            <p class="dust-value"><span id="dustPm10">–</span><span class="unit">㎍/㎥</span></p>
+            <span class="grade" id="dustGrade10">–</span>
+          </div>
+        </div>
+        <div class="trend">
+          <p class="trend-title">최근 6시간 추세 <span class="trend-note" id="dustTrendNote"></span></p>
+          <div class="bars" id="dustTrend" role="img" aria-label="최근 6시간 미세먼지 추세 막대 그래프"></div>
+        </div>
+        <p class="tip" id="dustTip">–</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>12시간 예보</h2>
+          <span class="chip" id="hourlySource">–</span>
+        </div>
+        <div class="hourly" id="hourlyList"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>7일 예보</h2>
+          <span class="chip" id="dailyNote">일교차 기준 10℃</span>
+        </div>
+        <ul class="daily" id="dailyList"></ul>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>주요 뉴스</h2>
+          <button type="button" class="link-btn" id="goNews">전체 보기</button>
+        </div>
+        <ul class="news-list" id="homeNewsList"></ul>
+        <p class="status" id="homeNewsStatus"></p>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>관심 지원사업</h2>
+          <button type="button" class="link-btn" id="goSupport">전체 보기</button>
+        </div>
+        <ul class="program-list" id="homeSupportList"></ul>
+        <p class="status" id="homeSupportStatus"></p>
+      </article>
+
+    </section>
+
+    <!-- ============ 뉴스 ============ -->
+    <section class="view" id="view-news" role="tabpanel" aria-labelledby="tab-news" hidden>
+      <div class="view-head">
+        <h2 class="view-title">뉴스</h2>
+        <button type="button" class="ghost-btn" id="newsRefresh">새로고침</button>
+      </div>
+      <div class="chips" id="newsCats" role="tablist" aria-label="뉴스 카테고리"></div>
+      <p class="status" id="newsStatus"></p>
+      <ul class="news-list" id="newsList"></ul>
+    </section>
+
+    <!-- ============ 지원사업 ============ -->
+    <section class="view" id="view-support" role="tabpanel" aria-labelledby="tab-support" hidden>
+      <div class="view-head">
+        <h2 class="view-title">지원사업</h2>
+        <button type="button" class="ghost-btn" id="supportRefresh">새로고침</button>
+      </div>
+
+      <div class="card guide" id="supportNoKey" hidden>
+        <h3>공공데이터포털 키를 등록하면 실제 지원사업이 보입니다</h3>
+        <ol class="steps">
+          <li><a href="https://www.data.go.kr/data/15113968/openapi.do" target="_blank" rel="noopener">행정안전부_대한민국 공공서비스(혜택) 정보</a>에서 <strong>활용신청</strong>을 누릅니다. (무료, 자동 승인)</li>
+          <li>마이페이지 → 개발계정 상세에서 <strong>일반 인증키(Encoding/Decoding)</strong>를 복사합니다.</li>
+          <li>아래 <strong>설정 → 공공데이터포털 키</strong>에 붙여넣고 저장합니다.</li>
+        </ol>
+        <p class="hint">키가 없어도 아래 예시 카드로 화면을 볼 수 있습니다. 예시는 실제 API 응답이 아닙니다.</p>
+        <button type="button" class="primary-btn" id="guideGoSettings">설정으로 이동</button>
+      </div>
+
+      <div id="supportTool">
+        <div class="search-row">
+          <input type="search" id="supportQuery" placeholder="지원사업 검색 (예: 월세, 육아, 창업)" enterkeyhint="search" autocomplete="off" aria-label="지원사업 검색어">
+          <button type="button" class="primary-btn" id="supportSearchBtn">검색</button>
+        </div>
+        <div class="filter-row">
+          <label class="field-label" for="supportField">분야</label>
+          <select id="supportField">
+            <option value="전체">전체</option>
+          </select>
+          <label class="switch">
+            <input type="checkbox" id="supportInterestToggle" checked>
+            <span>관심 키워드만</span>
+          </label>
+        </div>
+        <p class="keyword-line" id="supportKeywords"></p>
+      </div>
+
+      <p class="status" id="supportStatus"></p>
+      <ul class="program-list" id="supportList"></ul>
+      <button type="button" class="ghost-btn wide" id="supportMore" hidden>더 불러오기</button>
+    </section>
+
+    <!-- ============ AI 비서 ============ -->
+    <section class="view" id="view-assistant" role="tabpanel" aria-labelledby="tab-assistant" hidden>
+      <div class="view-head">
+        <h2 class="view-title">AI 비서</h2>
+        <button type="button" class="ghost-btn" id="chatClear">대화 지우기</button>
+      </div>
+
+      <div class="card guide" id="chatNoKey" hidden>
+        <h3>OpenAI API 키가 필요합니다</h3>
+        <p class="hint">키를 등록하면 지금 화면의 날씨·미세먼지·뉴스·지원사업 요약을 근거로 바로 답합니다.</p>
+        <button type="button" class="primary-btn" id="chatGoSettings">설정으로 이동</button>
+      </div>
+
+      <div class="chat" id="chatLog" aria-live="polite"></div>
+      <div class="chips" id="quickBtns"></div>
+      <p class="status" id="chatStatus"></p>
+      <form class="chat-form" id="chatForm">
+        <input type="text" id="chatInput" placeholder="인덕원 생활에 대해 물어보세요" autocomplete="off" enterkeyhint="send" aria-label="질문 입력">
+        <button type="submit" class="primary-btn" id="chatSend">전송</button>
+      </form>
+    </section>
+
+    <!-- ============ 설정 ============ -->
+    <section class="view" id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+      <div class="view-head">
+        <h2 class="view-title">설정</h2>
+      </div>
+
+      <article class="card">
+        <h3>공공데이터포털 키 <span class="pill" id="dataKeyState">미등록</span></h3>
+        <p class="hint">기상청 단기예보·에어코리아·보조금24에 사용합니다. 없으면 Open-Meteo 기본 데이터로 동작합니다.</p>
+        <label class="field-label" for="setDataKey">서비스키</label>
+        <input type="password" id="setDataKey" placeholder="Encoding 또는 Decoding 키" autocomplete="off" spellcheck="false">
+        <p class="masked" id="dataKeyMasked">저장된 키 없음</p>
+        <div class="btn-row">
+          <button type="button" class="primary-btn" id="saveDataKey">저장</button>
+          <button type="button" class="ghost-btn" id="testDataKey">연결 테스트</button>
+          <button type="button" class="ghost-btn danger" id="clearDataKey">삭제</button>
+        </div>
+        <p class="status" id="dataKeyStatus"></p>
+      </article>
+
+      <article class="card">
+        <h3>OpenAI 키 <span class="pill" id="openaiKeyState">미등록</span></h3>
+        <p class="hint">AI 비서 탭에서만 사용합니다. 브라우저에서 api.openai.com으로 직접 호출합니다.</p>
+        <label class="field-label" for="setOpenaiKey">API 키</label>
+        <input type="password" id="setOpenaiKey" placeholder="sk-…" autocomplete="off" spellcheck="false">
+        <p class="masked" id="openaiKeyMasked">저장된 키 없음</p>
+        <div class="btn-row">
+          <button type="button" class="primary-btn" id="saveOpenaiKey">저장</button>
+          <button type="button" class="ghost-btn" id="testOpenai">연결 테스트</button>
+          <button type="button" class="ghost-btn danger" id="clearOpenaiKey">삭제</button>
+        </div>
+        <label class="field-label" for="setModel">모델</label>
+        <select id="setModel">
+          <option value="gpt-4o-mini">gpt-4o-mini (빠르고 저렴)</option>
+          <option value="gpt-4o">gpt-4o</option>
+          <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+          <option value="gpt-4.1">gpt-4.1</option>
+        </select>
+        <p class="status" id="openaiKeyStatus"></p>
+      </article>
+
+      <article class="card">
+        <h3>알림 기준</h3>
+        <p class="hint">기준을 넘으면 홈 상단 배지와 함께 알림이 옵니다. 같은 알림은 하루 한 번만 표시됩니다.</p>
+        <div class="th-row"><label for="thPm25">초미세먼지 PM2.5</label><span><input type="number" id="thPm25" min="0" max="500" step="1" inputmode="numeric"><em>㎍/㎥</em></span></div>
+        <div class="th-row"><label for="thPm10">미세먼지 PM10</label><span><input type="number" id="thPm10" min="0" max="600" step="1" inputmode="numeric"><em>㎍/㎥</em></span></div>
+        <div class="th-row"><label for="thGap">일교차</label><span><input type="number" id="thGap" min="0" max="40" step="1" inputmode="numeric"><em>℃</em></span></div>
+        <div class="th-row"><label for="thPop">강수확률</label><span><input type="number" id="thPop" min="0" max="100" step="5" inputmode="numeric"><em>%</em></span></div>
+        <label class="field-label" for="thKeywords">관심 키워드 (쉼표로 구분)</label>
+        <input type="text" id="thKeywords" placeholder="육아, 주거, 청년" autocomplete="off">
+        <label class="field-label" for="setNickname">호칭</label>
+        <input type="text" id="setNickname" placeholder="이슬" autocomplete="off">
+        <div class="btn-row">
+          <button type="button" class="primary-btn" id="saveThresholds">저장</button>
+          <button type="button" class="ghost-btn" id="resetThresholds">기본값</button>
+        </div>
+        <p class="status" id="thresholdStatus"></p>
+      </article>
+
+      <article class="card">
+        <h3>알림</h3>
+        <p class="hint">알림 권한은 이 기기 브라우저에서 직접 허용해야 합니다.</p>
+        <p class="status" id="notifyState">권한: 확인 중</p>
+        <div class="btn-row">
+          <button type="button" class="primary-btn" id="requestNotify">알림 허용</button>
+          <button type="button" class="ghost-btn" id="testNotify">테스트 알림</button>
+          <button type="button" class="ghost-btn" id="resetNotify">오늘 알림 초기화</button>
+        </div>
+        <p class="status" id="notifyStatus"></p>
+      </article>
+
+      <article class="card">
+        <h3>앱 정보</h3>
+        <dl class="info">
+          <div><dt>버전</dt><dd id="appVersion">–</dd></div>
+          <div><dt>위치</dt><dd>인덕원 37.3997, 126.9766</dd></div>
+          <div><dt>데이터</dt><dd>Open-Meteo · Google News · 공공데이터포털</dd></div>
+        </dl>
+        <div class="btn-row">
+          <button type="button" class="ghost-btn" id="installBtn" hidden>앱 설치</button>
+          <button type="button" class="ghost-btn" id="clearCache">캐시 비우기</button>
+        </div>
+        <p class="status" id="installStatus"></p>
+        <p class="hint">키는 이 브라우저의 localStorage에만 저장되고 서버로 보내지 않습니다. 다만 같은 출처의 스크립트는 읽을 수 있으니 공용 기기에서는 저장하지 마세요.</p>
+      </article>
+
+    </section>
+
+  </main>
+
+  <nav class="tabbar" role="tablist" aria-label="주요 화면">
+    <button type="button" class="tab" id="tab-home" role="tab" aria-controls="view-home" aria-selected="true" data-tab="home">
+      <span class="tab-icon" aria-hidden="true">🏠</span><span class="tab-label">홈</span>
+    </button>
+    <button type="button" class="tab" id="tab-news" role="tab" aria-controls="view-news" aria-selected="false" data-tab="news">
+      <span class="tab-icon" aria-hidden="true">📰</span><span class="tab-label">뉴스</span>
+    </button>
+    <button type="button" class="tab" id="tab-support" role="tab" aria-controls="view-support" aria-selected="false" data-tab="support">
+      <span class="tab-icon" aria-hidden="true">🎯</span><span class="tab-label">지원사업</span>
+    </button>
+    <button type="button" class="tab" id="tab-assistant" role="tab" aria-controls="view-assistant" aria-selected="false" data-tab="assistant">
+      <span class="tab-icon" aria-hidden="true">✨</span><span class="tab-label">비서</span>
+    </button>
+    <button type="button" class="tab" id="tab-settings" role="tab" aria-controls="view-settings" aria-selected="false" data-tab="settings">
+      <span class="tab-icon" aria-hidden="true">⚙️</span><span class="tab-label">설정</span>
+    </button>
+  </nav>
+
+</div>
+<noscript>
+  <p class="noscript">이 앱은 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 켜 주세요.</p>
+</noscript>
+<script src="./app.js" defer></script>
+</body>
+</html>
