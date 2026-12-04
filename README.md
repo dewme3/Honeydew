@@ -3,7 +3,7 @@
 인덕원(경기 안양시 동안구) 생활에 필요한 **날씨 · 미세먼지 · 뉴스 · 정부 지원사업 · AI 비서**를 한 화면에서 보는 모바일 우선 웹앱입니다.
 서버도 빌드 도구도 없이 **정적 파일만으로** 동작하며, GitHub Pages에 그대로 올릴 수 있습니다.
 
-- 주소(배포 후): `https://dewme3.github.io/workshop/`
+- 주소: `https://dewme3.github.io/Honeydew/` (저장소 `dewme3/Honeydew`, GitHub Pages `main` / `/ (root)`)
 - 위치 기준: 인덕원 `37.3997, 126.9766` (기상청 격자 nx=60, ny=123)
 
 ## 화면
@@ -35,11 +35,11 @@ python3 -m http.server 8000
 
 ## GitHub Pages 배포
 
-1. 이 폴더의 파일을 저장소 `main` 브랜치 루트에 푸시합니다.
+1. 이 폴더의 파일을 저장소 `main` 브랜치 루트에 푸시합니다. (현재 `dewme3/Honeydew` 루트에 있으며, 같은 저장소의 다른 페이지(`Clock.html` 등)는 그대로 유지됩니다.)
 2. GitHub 저장소 → **Settings → Pages**
 3. **Build and deployment → Source: Deploy from a branch**
 4. **Branch: `main` / folder: `/ (root)`** → **Save**
-5. 1~2분 뒤 `https://dewme3.github.io/workshop/` 에서 열립니다.
+5. 1~2분 뒤 `https://dewme3.github.io/Honeydew/` 에서 열립니다. (이 저장소는 이미 Pages가 켜져 있어 `main`에 푸시하면 자동 배포됩니다.)
 6. 휴대폰 Chrome에서 접속 → 메뉴 → **홈 화면에 추가**(또는 설치 배너)로 앱처럼 설치합니다.
 
 `.nojekyll` 파일이 있어 Jekyll 처리 없이 정적 파일이 그대로 서빙됩니다.
