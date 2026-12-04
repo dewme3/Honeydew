@@ -1,14 +1,15 @@
 /* ============================================================
    인덕원 생활 비서 — sw.js (Service Worker)
    ES2017 이하 문법만 사용합니다.
-   - 앱 셸: 캐시 우선 + 백그라운드 갱신
+   - 앱 셸: 캐시 우선 + 백그라운드 갱신(HTTP 캐시를 우회해 갱신)
    - 외부 API: 네트워크 우선
    - 오프라인: 마지막으로 저장한 index.html 표시
    - 알림 표시 / 알림 탭 시 앱 열기
+   배포 후 파일을 바꿨다면 VERSION 을 올려 주세요.
    ============================================================ */
 'use strict';
 
-var VERSION = '1.0.0';
+var VERSION = '1.0.1';
 var CACHE_NAME = 'induckwon-life-' + VERSION;
 
 var SHELL_FILES = [
@@ -22,19 +23,27 @@ var SHELL_FILES = [
   './icons/icon-512.png'
 ];
 
+/* 설치: 앱 셸을 HTTP 캐시를 건너뛰고 새로 받아 저장한다 */
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
-      return cache.addAll(SHELL_FILES).catch(function () {
-        /* 일부 파일이 없어도 설치는 계속 진행 */
-        return Promise.resolve();
-      });
+      return Promise.all(SHELL_FILES.map(function (url) {
+        return fetch(url, { cache: 'reload' }).then(function (response) {
+          if (response && response.ok) {
+            return cache.put(url, response);
+          }
+          return null;
+        }).catch(function () {
+          return null;
+        });
+      }));
     }).then(function () {
       return self.skipWaiting();
     })
   );
 });
 
+/* 활성화: 이전 버전 캐시 삭제 */
 self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
@@ -82,8 +91,8 @@ self.addEventListener('fetch', function (event) {
     }
     var isAppShellPage = url.pathname === scopePath || url.pathname === scopePath + 'index.html';
     event.respondWith(
-      fetch(request).then(function (response) {
-        if (isAppShellPage) {
+      fetch(request, { cache: 'no-store' }).then(function (response) {
+        if (isAppShellPage && response && response.ok) {
           var copy = response.clone();
           caches.open(CACHE_NAME).then(function (cache) {
             cache.put('./index.html', copy);
@@ -100,11 +109,11 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  /* 같은 출처 정적 파일: 캐시 우선 + 백그라운드 갱신 */
+  /* 같은 출처 정적 파일: 캐시 우선 + 백그라운드 갱신(HTTP 캐시 무시) */
   event.respondWith(
     caches.match(request).then(function (cached) {
       if (cached) {
-        fetch(request).then(function (response) {
+        fetch(request, { cache: 'no-store' }).then(function (response) {
           if (response && response.ok) {
             caches.open(CACHE_NAME).then(function (cache) {
               cache.put(request, response.clone());
@@ -115,7 +124,7 @@ self.addEventListener('fetch', function (event) {
         });
         return cached;
       }
-      return fetch(request).then(function (response) {
+      return fetch(request, { cache: 'no-store' }).then(function (response) {
         if (response && response.ok) {
           var copy = response.clone();
           caches.open(CACHE_NAME).then(function (cache) {
@@ -124,8 +133,8 @@ self.addEventListener('fetch', function (event) {
         }
         return response;
       }).catch(function () {
-        return caches.match(request).then(function (cached) {
-          if (cached) return cached;
+        return caches.match(request).then(function (fallback) {
+          if (fallback) return fallback;
           return new Response('', { status: 504, statusText: 'Offline' });
         });
       });
