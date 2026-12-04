@@ -1028,8 +1028,8 @@
         cell.appendChild(el('p', 'hour-time', i === 0 ? '지금' : h.label));
         cell.appendChild(el('p', 'hour-icon', h.icon));
         cell.appendChild(el('p', 'hour-temp', h.temp === null ? '–' : Math.round(h.temp) + '°'));
-        var pop = el('p', 'hour-pop' + (h.pop ? '' : ' is-zero'), h.pop ? Math.round(h.pop) + '%' : '–');
-        cell.appendChild(pop);
+        var popText = (h.pop === null || h.pop === undefined) ? '–' : Math.round(h.pop) + '%';
+        cell.appendChild(el('p', 'hour-pop' + (h.pop ? '' : ' is-zero'), popText));
         if (h.desc) cell.setAttribute('title', h.desc);
         hourlyBox.appendChild(cell);
       });
@@ -1070,18 +1070,18 @@
         range.appendChild(track);
         row.appendChild(range);
 
-        var temps = el('span', 'day-temps');
-        temps.appendChild(el('span', 'min', (d.min === null ? '–' : Math.round(d.min) + '°') + ' / '));
-        temps.appendChild(document.createTextNode(d.max === null ? '–' : Math.round(d.max) + '°'));
-        row.appendChild(temps);
+        var temps = el('div', 'day-temps-wrap');
+        var tempLine = el('span', 'day-temps');
+        tempLine.appendChild(el('span', 'min', (d.min === null ? '–' : Math.round(d.min) + '°') + ' / '));
+        tempLine.appendChild(document.createTextNode(d.max === null ? '–' : Math.round(d.max) + '°'));
+        temps.appendChild(tempLine);
 
-        if (d.gap !== null && d.gap >= 10) {
-          row.appendChild(el('span', 'day-gap', '일교차 ' + Math.round(d.gap * 10) / 10 + '°'));
+        if (d.gap !== null && d.gap >= settings().thGap) {
+          temps.appendChild(el('span', 'day-note', '일교차 ' + (Math.round(d.gap * 10) / 10) + '°'));
         } else if (d.pop) {
-          row.appendChild(el('span', 'day-gap', '☔' + Math.round(d.pop) + '%'));
-        } else {
-          row.appendChild(el('span', 'day-gap', ''));
+          temps.appendChild(el('span', 'day-note', '☔' + Math.round(d.pop) + '%'));
         }
+        row.appendChild(temps);
         dailyBox.appendChild(row);
       });
     }
