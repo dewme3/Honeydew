@@ -3,7 +3,7 @@
 부산 기장군 일광읍 생활에 필요한 **날씨 · 미세먼지 · 뉴스 · 정부 지원사업 · AI 비서**를 한 화면에서 보는 모바일 우선 웹앱입니다.
 서버도 빌드 도구도 없이 **정적 파일만으로** 동작하며, GitHub Pages에 그대로 올릴 수 있습니다.
 
-- 주소: `https://dewme3.github.io/Honeydew/` (저장소 `dewme3/Honeydew`, GitHub Pages `main` / `/ (root)`)
+- 주소: `https://dewme3.github.io/Honeydew/pickle/` (저장소 `dewme3/Honeydew`, GitHub Pages `main` / `/ (root)`, 앱은 `pickle/` 폴더에 있음)
 - 위치 기준: 부산 기장군 일광읍 `35.2649, 129.2335` (기상청 격자 nx=101, ny=78)
 - 미세먼지 측정소: 부산 `기장읍` → `용수리` → `좌동` 순으로 시도 (일광읍 자체 측정소 없음)
 
@@ -29,21 +29,21 @@
 ## 설치 없이 바로 실행(로컬 확인)
 
 ```bash
-cd daily-assistant-pwa
+# 저장소 루트(dewme3/Honeydew)에서
 python3 -m http.server 8000
-# 브라우저에서 http://localhost:8000 접속
+# 브라우저에서 http://localhost:8000/pickle/ 접속
 ```
 
 ## GitHub Pages 배포
 
-1. 이 폴더의 파일을 저장소 `main` 브랜치 루트에 푸시합니다. (현재 `dewme3/Honeydew` 루트에 있으며, 같은 저장소의 다른 페이지(`Clock.html` 등)는 그대로 유지됩니다.)
+1. 이 폴더(`pickle/`)의 파일을 저장소 `main` 브랜치의 `pickle/` 경로에 그대로 푸시합니다. (저장소 루트에는 원래 있던 페이지(`Clock.html`, `lunch.html` 등)와 `.nojekyll` 만 남습니다.)
 2. GitHub 저장소 → **Settings → Pages**
 3. **Build and deployment → Source: Deploy from a branch**
 4. **Branch: `main` / folder: `/ (root)`** → **Save**
-5. 1~2분 뒤 `https://dewme3.github.io/Honeydew/` 에서 열립니다. (이 저장소는 이미 Pages가 켜져 있어 `main`에 푸시하면 자동 배포됩니다.)
+5. 1~2분 뒤 `https://dewme3.github.io/Honeydew/pickle/` 에서 열립니다. (이 저장소는 이미 Pages가 켜져 있어 `main`에 푸시하면 자동 배포됩니다.)
 6. 휴대폰 Chrome에서 접속 → 메뉴 → **홈 화면에 추가**(또는 설치 배너)로 앱처럼 설치합니다.
 
-`.nojekyll` 파일이 있어 Jekyll 처리 없이 정적 파일이 그대로 서빙됩니다.
+저장소 루트의 `.nojekyll` 파일이 있어 Jekyll 처리 없이 정적 파일이 그대로 서빙됩니다. 앱의 매니페스트 `scope` · `start_url` 과 Service Worker 경로는 모두 상대 경로라 `pickle/` 하위에서 그대로 동작합니다.
 
 ## 키 등록
 
@@ -70,14 +70,14 @@ Encoding 키(`%` 포함)는 그대로, Decoding 키는 `encodeURIComponent`로 �
 ## 파일 구조
 
 ```
-index.html            화면 마크업(5개 탭)
-styles.css            라이트/다크 자동, safe-area 대응
-app.js                ES2017 이하 문법, 모든 로직
-sw.js                 Service Worker: 앱 셸 캐시 + 알림
-manifest.webmanifest  PWA 매니페스트
-icon.svg              아이콘(벡터)
-icons/                설치용 PNG 아이콘(192/512/maskable)
-.nojekyll             GitHub Pages Jekyll 비활성화
+pickle/index.html            화면 마크업(5개 탭)
+pickle/styles.css            라이트/다크 자동, safe-area 대응
+pickle/app.js                ES2017 이하 문법, 모든 로직
+pickle/sw.js                 Service Worker: 앱 셸 캐시 + 알림
+pickle/manifest.webmanifest  PWA 매니페스트
+pickle/icon.svg              아이콘(벡터)
+pickle/icons/                설치용 PNG 아이콘(192/512/maskable)
+.nojekyll                   GitHub Pages Jekyll 비활성화(저장소 루트)
 ```
 
 ## 검증

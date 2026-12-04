@@ -4,7 +4,7 @@
   "description": "부산 기장군 일광읍 날씨·미세먼지·뉴스·지원사업·AI 비서를 한 화면에서. 서버 없이 동작하는 설치형 웹앱.",
   "lang": "ko",
   "dir": "ltr",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui", "browser"],
