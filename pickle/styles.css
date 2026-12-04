@@ -249,7 +249,7 @@ textarea {
   place-items: center;
   width: 42px;
   height: 42px;
-  padding: 3px;
+  padding: 2px;
   border: 2px solid var(--brand-mark-line);
   border-radius: 15px;
   background: var(--brand-mark-bg);
